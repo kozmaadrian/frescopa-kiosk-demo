@@ -19,6 +19,38 @@ from `aemxsc/frescopa26`. Catalogue prices and stock are snapshots, not live Com
 Selecting another site removes the original site's SC enrichment and records.
 Failed SC reads are reported explicitly and never fall back to another site's stories.
 
+Selected sites use **EDS delivery** by default: `tier=preview` reads from
+`https://main--{site}--{org}.aem.page{path}.json`, and `tier=live` reads from
+`https://main--{site}--{org}.aem.live{path}.json`. In particular, Frescopa6 does
+not use the SC query service or a delivery worker. Its selected record loads
+directly without a query index. Pass `product` or `path`; automatic discovery
+of a complete EDS catalogue is not configured.
+
+The original `aemxsc/frescopa26` demo retains worker delivery by default.
+`delivery=eds` or `delivery=worker` can explicitly select a delivery model for
+another site. Worker mode queries SC API and re-reads the selected record from
+DA-SC, matching the original application's separation of services.
+
+Because the kiosk and the selected EDS site have different origins, the delivery
+site must allow the kiosk origin through CORS. For Frescopa6, the relevant part
+of its EDS site configuration's `headers` object is:
+
+```json
+{
+  "/forms/sc-studio/**.json": [
+    {
+      "key": "access-control-allow-origin",
+      "value": "https://main--frescopa-kiosk-demo--kozmaadrian.aem.live"
+    }
+  ]
+}
+```
+
+Merge this rule without replacing unrelated headers. Do not allow arbitrary
+origins or add credential support. See [Custom HTTP Response Headers](https://www.aem.live/docs/custom-headers).
+A missing CORS header is a delivery-site configuration issue, not missing
+published content; the client reports it without switching to another backend.
+
 Example URLs:
 
 ```text
@@ -44,7 +76,8 @@ original Studio legacy record protocol, with one protocol per frame. Unsaved
 drafts update the mounted React UI without a reload, even when the record has
 not yet been delivered. No token is sent to or stored in the app.
 Standalone initial SC reads require public preview/live delivery and CORS from
-`https://sc-api.aem.services`; private or unpreviewed records still work as editor
+the selected EDS site (or the legacy services in worker mode);
+private or unpreviewed records still work as editor
 drafts but show a delivery warning. The app never publishes or rebuilds an index.
 
 ## Backend boundaries

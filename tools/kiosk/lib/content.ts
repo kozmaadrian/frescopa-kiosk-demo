@@ -3,6 +3,7 @@ import { aemOnlyItem, applyStoryDraft, mergeMenu } from './merge';
 import { screensFromRecords } from './screens';
 
 export const SC_API = 'https://sc-api.aem.services';
+export const DA_SC = 'https://da-sc.adobeaem.workers.dev';
 export interface ContentContext {
   org: string;
   site: string;
@@ -10,6 +11,7 @@ export interface ContentContext {
   path: string;
   product: string;
   explicit: boolean;
+  delivery: 'eds' | 'worker';
 }
 interface RecordDocument {
   path: string;
@@ -42,6 +44,9 @@ export function contentContext(search: string): ContentContext {
   }
   const tier = params.get('tier') ?? 'live';
   if (tier !== 'preview' && tier !== 'live') throw new Error('Tier must be preview or live.');
+  const delivery = params.get('delivery')
+    ?? (org === 'aemxsc' && site === 'frescopa26' ? 'worker' : 'eds');
+  if (delivery !== 'eds' && delivery !== 'worker') throw new Error('Delivery must be eds or worker.');
   const root = recordPath(params.get('root')
     ?? (org === 'exp-workspace' && site === 'frescopa6' ? '/forms/sc-studio/roasts' : '/roasts'));
   let product = params.get('product') ?? '';
@@ -54,15 +59,29 @@ export function contentContext(search: string): ContentContext {
     throw new Error('Invalid product.');
   }
   const path = params.has('path') ? recordPath(params.get('path')!) : (product.startsWith('/') ? product : '');
-  return { org, site, tier, path, product, explicit };
+  return { org, site, tier, path, product, explicit, delivery };
+}
+
+function edsOrigin(context: ContentContext): string {
+  return `https://main--${context.site}--${context.org}.aem.${context.tier === 'preview' ? 'page' : 'live'}`;
+}
+
+function recordUrl(context: ContentContext): string {
+  return context.delivery === 'eds'
+    ? `${edsOrigin(context)}${context.path}.json`
+    : `${DA_SC}/${context.tier}/${context.org}/${context.site}${context.path}`;
 }
 
 function source(context: ContentContext): Menu['source'] {
   return {
     commerceEndpoint: 'Bundled demo catalogue; Commerce is not connected',
     commerceQuery: '',
-    aemEndpoint: `${SC_API}/${context.tier}/${context.org}/${context.site}/query.json`,
-    aemQuery: 'schemaName:roast or schemaName:product-story',
+    aemEndpoint: context.delivery === 'eds'
+      ? (context.path ? recordUrl(context) : edsOrigin(context))
+      : `${SC_API}/${context.tier}/${context.org}/${context.site}/query.json`,
+    aemQuery: context.delivery === 'eds'
+      ? 'Direct EDS JSON record delivery'
+      : 'schemaName:roast or schemaName:product-story',
     fetchedAt: new Date().toISOString(),
   };
 }
@@ -129,7 +148,13 @@ export function withDrafts(items: MenuItem[], drafts: Map<string, Record<string,
 }
 
 async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
-  const response = await fetch(url, { signal, cache: 'no-store', credentials: 'omit' });
+  let response: Response;
+  try {
+    response = await fetch(url, { signal, cache: 'no-store', credentials: 'omit' });
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    throw new Error(`Could not read ${url}. Check network access and CORS on the delivery site.`, { cause: error });
+  }
   if (!response.ok) throw new Error(`SC content returned ${response.status}: ${url}`);
   return response.json();
 }
@@ -144,23 +169,28 @@ function documentFrom(value: unknown): RecordDocument | null {
   };
 }
 
-/** Only GET public preview/live SC. Never use the hosting site's content or source/auth APIs. */
+/** Only GET public delivery. Never use the hosting site's content or source/auth APIs. */
 export async function loadMenu(context: ContentContext, snapshot: MenuItem[], signal: AbortSignal): Promise<Menu> {
-  const base = `${SC_API}/${context.tier}/${context.org}/${context.site}`;
   const records: RecordDocument[] = [];
-  let offset = 0;
-  let total = 0;
-  do {
-    const page = await getJson(`${base}/query.json?limit=1000&offset=${offset}`, signal);
-    if (!isObject(page) || !Array.isArray(page.data) || typeof page.total !== 'number'
-      || !Number.isSafeInteger(page.total) || page.total < 0) throw new Error('Invalid SC index response.');
-    total = page.total;
-    if (!page.data.length && offset < total) throw new Error('The SC index returned an incomplete page.');
-    records.push(...page.data.map(documentFrom).filter((record): record is RecordDocument => record !== null));
-    offset += page.data.length;
-  } while (offset < total);
+  if (context.delivery === 'eds' && !context.path) {
+    throw new Error('EDS delivery needs a record path. Add product=/path/to/record or path=/path/to/record to the URL.');
+  }
+  if (context.delivery === 'worker') {
+    const base = `${SC_API}/${context.tier}/${context.org}/${context.site}`;
+    let offset = 0;
+    let total = 0;
+    do {
+      const page = await getJson(`${base}/query.json?limit=1000&offset=${offset}`, signal);
+      if (!isObject(page) || !Array.isArray(page.data) || typeof page.total !== 'number'
+        || !Number.isSafeInteger(page.total) || page.total < 0) throw new Error('Invalid SC index response.');
+      total = page.total;
+      if (!page.data.length && offset < total) throw new Error('The SC index returned an incomplete page.');
+      records.push(...page.data.map(documentFrom).filter((record): record is RecordDocument => record !== null));
+      offset += page.data.length;
+    } while (offset < total);
+  }
   if (context.path) {
-    const selected = await getJson(`${base}${context.path}.json`, signal);
+    const selected = await getJson(recordUrl(context), signal);
     if (!isObject(selected) || !isObject(selected.data)) throw new Error('Invalid selected SC document.');
     const record = documentFrom({ ...selected, path: context.path });
     if (!record) throw new Error('Invalid selected SC document.');

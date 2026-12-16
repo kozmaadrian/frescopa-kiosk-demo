@@ -53,7 +53,7 @@ export default function Kiosk({
     return id ? reducer(start, { type: 'open', id }) : start;
   });
   const [menu, setMenu] = useState<Menu | null>(initialMenu);
-  const [syncedAt, setSyncedAt] = useState(() => (initialMenu ? Date.now() : 0));
+  const [syncedAt, setSyncedAt] = useState(0);
   const [syncError, setSyncError] = useState('');
   const [now, setNow] = useState(() => Date.now());
   const [slide, setSlide] = useState(0);
@@ -262,7 +262,7 @@ export default function Kiosk({
         title="Show content source and demo catalogue data"
       >
         <i />
-        {`${context.org}/${context.site} · ${tier} · demo catalogue${syncError ? ' · SC unavailable' : ` · SC synced ${ago ?? '–'}s ago`}`}
+        {`${context.org}/${context.site} · ${tier} · demo catalogue${syncError ? ' · SC unavailable' : syncedAt ? ` · SC synced ${ago}s ago` : ' · SC loading'}`}
       </button>
 
       {showJson && menu && (
@@ -274,7 +274,7 @@ export default function Kiosk({
       <div className="preview-banner" role="note">Demo · no payments or orders · {tier} SC content</div>
       {syncError && (
         <div className="content-error" role="alert">
-          <p>{syncError} Delivered content may need previewing. Editor drafts still work.</p>
+          <p>{syncError} Editor drafts still work.</p>
           <button type="button" className="ghost" onClick={() => sync()}>Retry SC content</button>
         </div>
       )}

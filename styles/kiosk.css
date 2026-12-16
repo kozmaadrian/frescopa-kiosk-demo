@@ -1,0 +1,41 @@
+body > header,
+body > main:not(.stage),
+body > footer {
+  display: none;
+}
+
+.stage .content-error {
+  position: absolute;
+  z-index: 20;
+  right: 60px;
+  bottom: 130px;
+  left: 60px;
+  padding: 20px 28px;
+  border: 2px solid #8a351f;
+  border-radius: 20px;
+  background: #fff7ec;
+  color: #622814;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+
+.stage .content-error p {
+  margin: 0 0 12px;
+}
+
+.stage .product-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.stage :focus-visible {
+  outline: 4px solid #95601d;
+  outline-offset: 6px;
+}
+
+.startup-error {
+  max-width: 40rem;
+  margin: 2rem;
+  color: #fff7ec;
+  font: 1.25rem/1.5 system-ui, sans-serif;
+}

@@ -1,2 +1,4 @@
 helix-importer-ui
 *.min.js
+scripts/kiosk.bundle.js
+vendor/kiosk/

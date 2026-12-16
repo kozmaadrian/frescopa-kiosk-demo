@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/AEMXSC/frescopa-kiosk",
+  "revision": "0e6199756959af37a1081f1192ba5b924031a622",
+  "sourceCheckout": "read-only; not included",
+  "ported": [
+    "src/components/Kiosk.tsx",
+    "src/components/Screens.tsx",
+    "src/components/a2ui/A2uiScreen.tsx",
+    "src/components/a2ui/catalog.tsx",
+    "src/components/a2ui/views.tsx",
+    "src/lib/a2ui.ts",
+    "src/lib/cart-input.ts",
+    "src/lib/kiosk-state.ts",
+    "src/lib/merge.ts",
+    "src/lib/sc-studio.ts",
+    "src/lib/types.ts"
+  ],
+  "adaptations": [
+    "Static bundled browser entry; no Next.js or server routes",
+    "Selected external SC org/site and exact native document path",
+    "Preview-only authenticated-origin message transport; no inline editing or tokens",
+    "Drafts in both React and A2UI views, including undelivered records",
+    "No service worker or persistence of drafts",
+    "Explicit demo catalogue, disconnected Commerce/AI services and disabled checkout"
+  ],
+  "license": "Upstream repository declares no application license; no relicensing asserted. Reuse requested by the user supplying the source."
+}

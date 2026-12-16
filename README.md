@@ -1,11 +1,91 @@
-# Your Project's Title...
-Your project's description...
+# Fréscopa kiosk demo
+
+A static-client port of [AEMXSC/frescopa-kiosk](https://github.com/AEMXSC/frescopa-kiosk),
+source revision `0e6199756959af37a1081f1192ba5b924031a622`. The original source
+checkout is not modified. The React screens, catalogue navigation, product options,
+SC-only demo basket, stage scaling and optional A2UI renderer come from that app.
+
+**The hosting repository's authored content is not application data.** The client
+does not load its config, query index, navigation, footer, fragments, or content.
+`index.html` is a standalone code-owned entry. On AEM, `head.html` boots the same
+client and replaces any generated page markup rather than decorating it.
+No AEM publication, source writes or customer configuration changes are required
+by the application.
+
+## Content and preview
+
+The default experience uses a bundled public demo catalogue and reads SC stories
+from `aemxsc/frescopa26`. Catalogue prices and stock are snapshots, not live Commerce.
+Selecting another site removes the original site's SC enrichment and records.
+Failed SC reads are reported explicitly and never fall back to another site's stories.
+
+Example URLs:
+
+```text
+/?tier=preview&product=/roasts/atelier-decaf
+/?org=exp-workspace&site=frescopa6&tier=preview&product=/forms/sc-studio/roasts/atelier-decaf
+```
+
+For another record folder, add `root=/your/roasts`. The copied
+`exp-workspace/frescopa6` site defaults to `/forms/sc-studio/roasts`.
+`product` accepts an SC path or catalogue SKU; `path` can explicitly identify the
+SC document when `product` is a SKU. Also supported: `start=menu`, `ui=a2ui`,
+`payload=1`, and `poll=15` (minimum five seconds).
+
+Use this live channel URL in da.live:
+
+```text
+https://main--frescopa-kiosk-demo--kozmaadrian.aem.live/?org={org}&site={site}&tier={tier}&product={path}
+```
+
+The preview receiver checks the exact parent origin, parent window, org, site and
+document path. It supports da.live's versioned preview-only handshake and the
+original Studio legacy record protocol, with one protocol per frame. Unsaved
+drafts update the mounted React UI without a reload, even when the record has
+not yet been delivered. No token is sent to or stored in the app.
+Standalone initial SC reads require public preview/live delivery and CORS from
+`https://sc-api.aem.services`; private or unpreviewed records still work as editor
+drafts but show a delivery warning. The app never publishes or rebuilds an index.
+
+## Backend boundaries
+
+This static deployment does **not** copy Next.js API routes, server credentials,
+Adobe Commerce carts/payments, or the AI barista. Commerce items show snapshot
+availability; adding one explains that Commerce is not connected. SC-only items
+can be added to an in-memory demo basket; checkout is disabled and no order is
+submitted. The AI sheet explains its missing backend. There is no service worker
+or persistent draft cache.
+
+## Development
+
+AEM deployment remains buildless: the generated browser bundle is committed with
+the app. Source maintenance uses development-only npm dependencies:
+
+```sh
+npm ci
+npm run build:kiosk
+npm run check:kiosk
+npm test
+npm run lint
+```
+
+After editing `tools/kiosk/`, regenerate `scripts/kiosk.bundle.js` and its linked
+license notices. Do not edit the generated bundle by hand. The original source
+is adapted under `tools/kiosk/`; Next.js is not deployed or required at runtime.
+Serve this directory with any static HTTP server for standalone local testing,
+or use the AEM CLI below to exercise the generated AEM page shell.
+
+`data/kiosk-provenance.json` records captured display assets and snapshot hashes.
+Fonts carry their original OFL notices; the generated bundle includes dependency
+license notices. The upstream app has no declared license: its source is reused
+at the request of the user who provided it; no broader redistribution license is
+asserted. The boilerplate's license does not relicense upstream application assets.
 
 ## Environments
 - Preview: https://main--frescopa-kiosk-demo--kozmaadrian.aem.page/
 - Live: https://main--frescopa-kiosk-demo--kozmaadrian.aem.live/
 
-## Documentation
+## AEM documentation
 
 Before using the aem-boilerplate, we recommend you to go through the documentation on https://www.aem.live/docs/ and more specifically:
 1. [Developer Tutorial](https://www.aem.live/developer/tutorial)

@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "kind": "public-frontend-snapshot",
+  "sourcePort": {
+    "repository": "https://github.com/AEMXSC/frescopa-kiosk",
+    "revision": "0e6199756959af37a1081f1192ba5b924031a622",
+    "manifest": "tools/kiosk/provenance.json",
+    "note": "The original source became available after this asset capture. The application now ports that client; the snapshot metadata below describes only the captured assets and catalogue."
+  },
+  "sourceUrl": "https://frescopa-kiosk.vercel.app/?tier=preview&product=/roasts/atelier-decaf",
+  "capturedAt": "2026-12-16T17:56:03.581811+00:00",
+  "scope": {
+    "originalSourceRecovered": false,
+    "backendCaptured": false,
+    "liveCommerce": false,
+    "authoredContentWritten": false,
+    "description": "Browser-delivered frontend assets and public SSR menu snapshot only; no Next.js/backend source, credentials, API keys, session identifiers, source endpoint/query metadata, or raw backend responses included."
+  },
+  "licenses": {
+    "applicationAssets": "No application-source, stylesheet, logo, or icon license was available from the deployment. Capture is user-authorized; no relicensing or recovered-source claim is made.",
+    "fonts": [
+      {
+        "family": "Hanken Grotesk",
+        "license": "SIL Open Font License 1.1",
+        "licensePath": "vendor/kiosk/fonts/hankengrotesk/OFL.txt"
+      },
+      {
+        "family": "Schibsted Grotesk",
+        "license": "SIL Open Font License 1.1",
+        "licensePath": "vendor/kiosk/fonts/schibstedgrotesk/OFL.txt"
+      }
+    ]
+  },
+  "bootstrap": {
+    "path": "data/kiosk-menu.json",
+    "sourceUrl": "https://frescopa-kiosk.vercel.app/?tier=preview&product=/roasts/atelier-decaf",
+    "sourceHtmlSha256": "0ffd645025559ba74c0199b74ccdc0b324e6cb5054f76520005d3df80a739d2f",
+    "sha256": "e3612d999a7f222d46ab473e53c78f0b55401f6ead5458a9298cd4b51cea36f9",
+    "bytes": 48128,
+    "shape": {
+      "items": "array of public menu items"
+    },
+    "itemCount": 74,
+    "categories": [
+      "Accessories",
+      "Coffee",
+      "Machines",
+      "Pods",
+      "Tea"
+    ],
+    "preservedFields": [
+      "category",
+      "currency",
+      "description",
+      "featured",
+      "id",
+      "image",
+      "imageAlt",
+      "inStock",
+      "lowStock",
+      "name",
+      "notes",
+      "options",
+      "price",
+      "sku",
+      "source",
+      "storyPath",
+      "storySchema",
+      "subtitle"
+    ],
+    "omitted": [
+      "initialMenu.source",
+      "initialMenu.raw",
+      "backend endpoints and queries",
+      "other Next.js hydration/runtime data"
+    ],
+    "note": "Prices, availability, IDs and options are a static display snapshot, not live Commerce functionality. Item image URLs reference the original public media origin."
+  },
+  "fontSelection": {
+    "rootClasses": [
+      "hanken_grotesk_64e1985d-module__trJxcW__variable",
+      "schibsted_grotesk_b755ed8-module__9TgySW__variable"
+    ],
+    "bodyVariable": "--font-body",
+    "displayVariable": "--font-display",
+    "bodyFamily": "Hanken Grotesk",
+    "displayFamily": "Schibsted Grotesk",
+    "fontDisplay": "swap",
+    "note": "Original generated variable classes must be applied to html or a common ancestor of .stage. Original metric-adjusted Arial fallback faces and unicode-range subsets are preserved."
+  },
+  "assets": [
+    {
+      "path": "vendor/kiosk/fonts/31a9145ccb84606d-s.p.fa7e779d.woff2",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/_next/static/media/31a9145ccb84606d-s.p.fa7e779d.woff2",
+      "sourceSha256": "e3b56e90510a84ac0ed465b822e112983eaf58e37436bf769681c31f77b1f3a7",
+      "sha256": "e3b56e90510a84ac0ed465b822e112983eaf58e37436bf769681c31f77b1f3a7",
+      "bytes": 46864
+    },
+    {
+      "path": "vendor/kiosk/fonts/481eac7be1c268b7-s.9491d1be.woff2",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/_next/static/media/481eac7be1c268b7-s.9491d1be.woff2",
+      "sourceSha256": "f5df746dbc2eccec6d22fdaaa2d253cd6915a30ce9f6ba86138bb6151c7254db",
+      "sha256": "f5df746dbc2eccec6d22fdaaa2d253cd6915a30ce9f6ba86138bb6151c7254db",
+      "bytes": 20844
+    },
+    {
+      "path": "vendor/kiosk/fonts/8b4ed0a90d903ab5-s.0d21604a.woff2",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/_next/static/media/8b4ed0a90d903ab5-s.0d21604a.woff2",
+      "sourceSha256": "a1376a563717f1efa2f5286ab23da2b61ae8dec827a77b97adfa01cad4ec4ee2",
+      "sha256": "a1376a563717f1efa2f5286ab23da2b61ae8dec827a77b97adfa01cad4ec4ee2",
+      "bytes": 19572
+    },
+    {
+      "path": "vendor/kiosk/fonts/91bd2e40df15814e-s.676ea585.woff2",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/_next/static/media/91bd2e40df15814e-s.676ea585.woff2",
+      "sourceSha256": "2f52020a90793104e4178b0ae3ccd30eea28cac27e0fea8fcf4f246151777f74",
+      "sha256": "2f52020a90793104e4178b0ae3ccd30eea28cac27e0fea8fcf4f246151777f74",
+      "bytes": 1644
+    },
+    {
+      "path": "vendor/kiosk/fonts/a63431c4ac64ea8b-s.af09ab9e.woff2",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/_next/static/media/a63431c4ac64ea8b-s.af09ab9e.woff2",
+      "sourceSha256": "2f467719b2167cc4778b5780a2fb42fadf5203b29d0fb5f1482bbab32b1b7999",
+      "sha256": "2f467719b2167cc4778b5780a2fb42fadf5203b29d0fb5f1482bbab32b1b7999",
+      "bytes": 9364
+    },
+    {
+      "path": "vendor/kiosk/fonts/c47649aa31f9e140-s.p.7e59dfd6.woff2",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/_next/static/media/c47649aa31f9e140-s.p.7e59dfd6.woff2",
+      "sourceSha256": "1f21c6eaa0000f3329cfcfac966b43d5bebf5aa610303e33294ac31bc6f4bb59",
+      "sha256": "1f21c6eaa0000f3329cfcfac966b43d5bebf5aa610303e33294ac31bc6f4bb59",
+      "bytes": 34664
+    },
+    {
+      "path": "vendor/kiosk/kiosk.css",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/_next/static/chunks/163eab94c11fda14.css?dpl=dpl_FMqVDoxfUeEjrqVq6pMQ9BUtCpDm",
+      "sourceSha256": "60e5a05b73266b57712f252cebec75f0555532bb486f99bfb344ba39c1d3879f",
+      "sha256": "24ec10585ff85d69377ecc9cb72e88f83f8a15f86f0a3d4c255b1af5c5ca93ad",
+      "bytes": 19190,
+      "transformation": "Only font URL paths rewritten to ./fonts/<original-filename>; all CSS rules preserved."
+    },
+    {
+      "path": "vendor/kiosk/logo.svg",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/logo.svg",
+      "sourceSha256": "eea4b4d32f25bdca9313ded243f1be4f8714ab5cbc3ed2b02bccf21f24c005c3",
+      "sha256": "eea4b4d32f25bdca9313ded243f1be4f8714ab5cbc3ed2b02bccf21f24c005c3",
+      "bytes": 6930
+    },
+    {
+      "path": "vendor/kiosk/favicon.ico",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/favicon.ico",
+      "sourceSha256": "2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932",
+      "sha256": "2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932",
+      "bytes": 25931
+    },
+    {
+      "path": "vendor/kiosk/icon-192.png",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/icon-192.png",
+      "sourceSha256": "8a886159c2dde5cb4ba9bd69bb04e926f1ff3c7a19b56fabd8fe8c3750360bf4",
+      "sha256": "8a886159c2dde5cb4ba9bd69bb04e926f1ff3c7a19b56fabd8fe8c3750360bf4",
+      "bytes": 1668
+    },
+    {
+      "path": "vendor/kiosk/icon-512.png",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/icon-512.png",
+      "sourceSha256": "9749a0dac7f4e392fb2492180b4839a9353f0b3f894c8dbb5c8b7ccd9fe16ba8",
+      "sha256": "9749a0dac7f4e392fb2492180b4839a9353f0b3f894c8dbb5c8b7ccd9fe16ba8",
+      "bytes": 4668
+    },
+    {
+      "path": "vendor/kiosk/icon-maskable-512.png",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/icon-maskable-512.png",
+      "sourceSha256": "3060a580e59eebd2b19269ce232f449a3c6a96e3688019695604b388ad6ff9c4",
+      "sha256": "3060a580e59eebd2b19269ce232f449a3c6a96e3688019695604b388ad6ff9c4",
+      "bytes": 4048
+    },
+    {
+      "path": "vendor/kiosk/apple-touch-icon.png",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/apple-touch-icon.png",
+      "sourceSha256": "ca5acb7d3b6c686a93cd9775462def5ba2250ebd33387dd4e1d1a58d675d416a",
+      "sha256": "ca5acb7d3b6c686a93cd9775462def5ba2250ebd33387dd4e1d1a58d675d416a",
+      "bytes": 1561
+    },
+    {
+      "path": "vendor/kiosk/fonts/hankengrotesk/OFL.txt",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/hankengrotesk/OFL.txt",
+      "sourceSha256": "e02ccb89a86839b22feff7872ff5cc355cc0f58318d29eee20e2cf83a612f16d",
+      "sha256": "e02ccb89a86839b22feff7872ff5cc355cc0f58318d29eee20e2cf83a612f16d",
+      "bytes": 4402
+    },
+    {
+      "path": "vendor/kiosk/fonts/schibstedgrotesk/OFL.txt",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/schibstedgrotesk/OFL.txt",
+      "sourceSha256": "3b4f3063b6ac7c1e403e2c4a5e8ef3a58190ff83ed7b15af66511858699139ce",
+      "sha256": "3b4f3063b6ac7c1e403e2c4a5e8ef3a58190ff83ed7b15af66511858699139ce",
+      "bytes": 4406
+    },
+    {
+      "path": "vendor/kiosk/manifest.webmanifest",
+      "sourceUrl": "https://frescopa-kiosk.vercel.app/manifest.webmanifest",
+      "sourceSha256": "aa6205a3830f577749b4de0e30fb0daaf61168fb40cce358e4494d6f46a9e658",
+      "sha256": "8844059c802daa3fe116b87493a8b804cfa0bfa252166b83db72d174cf525d6f",
+      "bytes": 684,
+      "transformation": "Only icon src paths rewritten to /vendor/kiosk/<original-filename>."
+    }
+  ]
+}

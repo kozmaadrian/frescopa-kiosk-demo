@@ -4,6 +4,9 @@
   "version": "1.3.0",
   "description": "Starter project for Adobe Helix",
   "scripts": {
+    "build:kiosk": "node scripts/build-kiosk.mjs",
+    "check:kiosk": "tsc --project tools/kiosk/tsconfig.json",
+    "test": "tsx --tsconfig tools/kiosk/tsconfig.json --test test/*.test.ts",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"blocks/**/*.css\" \"styles/*.css\"",
     "lint": "npm run lint:js && npm run lint:css",
@@ -19,7 +22,20 @@
     "url": "https://github.com/adobe/aem-boilerplate/issues"
   },
   "homepage": "https://github.com/adobe/aem-boilerplate#readme",
+  "overrides": {
+    "@a2ui/markdown-it": "0.2.5"
+  },
   "devDependencies": {
+    "@a2ui/react": "0.17.0",
+    "@a2ui/web_core": "0.17.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "esbuild": "^0.28.2",
+    "qrcode.react": "^4.2.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
     "@babel/eslint-parser": "7.29.20",
     "eslint": "8.57.1",
     "eslint-config-airbnb-base": "15.0.0",

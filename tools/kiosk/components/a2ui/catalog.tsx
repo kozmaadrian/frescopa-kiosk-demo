@@ -25,7 +25,7 @@ const Screen = createComponentImplementation({
   name: 'Screen',
   schema: z.object({ screenPath: z.string().optional(), children: CommonSchemas.ChildList }),
 }, ({ props, buildChild }) => (
-  <ScreenView screenPath={props.screenPath ?? ''}>{children(props.children, buildChild)}</ScreenView>
+  <ScreenView>{children(props.children, buildChild)}</ScreenView>
 ));
 
 const Hero = createComponentImplementation({

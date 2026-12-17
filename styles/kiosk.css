@@ -39,3 +39,88 @@ body > footer {
   color: #fff7ec;
   font: 1.25rem/1.5 system-ui, sans-serif;
 }
+
+/* The kiosk's own toolbar while it runs as a DA Live extension; the stage scales below it. */
+.editor-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid #4a3a2f;
+  background: #211914;
+  color: #f8f5ee;
+  font: 500 0.8125rem/1.2 system-ui, sans-serif;
+}
+
+.editor-bar + .stage {
+  top: calc(50% + 22px);
+}
+
+.editor-bar-status {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-bar-status i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+}
+
+.editor-bar-status.live i {
+  border-color: #3ecf6e;
+  background: #3ecf6e;
+}
+
+.editor-bar-status.unsupported i {
+  border-color: #ebad54;
+  background: #ebad54;
+}
+
+.editor-bar button,
+.editor-bar a {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid #6b5748;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+
+.editor-bar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.editor-bar button:not(:disabled):hover,
+.editor-bar a:hover {
+  border-color: #f0cd94;
+}
+
+.editor-bar :focus-visible {
+  outline: 2px solid #f0cd94;
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

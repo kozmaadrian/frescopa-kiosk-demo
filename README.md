@@ -64,21 +64,36 @@ For another record folder, add `root=/your/roasts`. The copied
 SC document when `product` is a SKU. Also supported: `start=menu`, `ui=a2ui`,
 `payload=1`, and `poll=15` (minimum five seconds).
 
-Use this live channel URL in da.live:
+## Live preview in the DA Live form editor
 
-```text
-https://main--frescopa-kiosk-demo--kozmaadrian.aem.live/?org={org}&site={site}&tier={tier}&product={path}
-```
+The kiosk is also a DA Live extension. Add it as a plugin row in the site's
+`library` sheet (Config > Plugins); the form editor lists it in its tool panel:
 
-The preview receiver checks the exact parent origin, parent window, org, site and
-document path. It supports da.live's versioned preview-only handshake and the
-original Studio legacy record protocol, with one protocol per frame. Unsaved
-drafts update the mounted React UI without a reload, even when the record has
-not yet been delivered. No token is sent to or stored in the app.
-Standalone initial SC reads require public preview/live delivery and CORS from
-the selected EDS site (or the legacy services in worker mode);
-private or unpreviewed records still work as editor
-drafts but show a delivery warning. The app never publishes or rebuilds an index.
+| title | path | experience |
+|---|---|---|
+| Kiosk preview | `https://main--frescopa-kiosk-demo--kozmaadrian.aem.live/` | inline |
+
+In the editor, the kiosk waits for DA Live's `ready` handshake. It accepts it
+only from the parent window at `https://da.live`, takes the org, site and
+document path from it, and when the host advertises `capabilities.liveData`,
+subscribes over the handshake's MessagePort:
+
+- the kiosk sends `{ action: 'subscribeLiveData' }`;
+- the editor replies with `{ action: 'liveData', path, schemaName, data }` and
+  sends it again after every change, unsaved edits included;
+- the kiosk renders `data` as the record, without a reload, and ignores live data
+  for any other path.
+
+That is the whole contract ([lib/live-preview.ts](tools/kiosk/lib/live-preview.ts)),
+so the kiosk loads nothing from DA Live. DA Live's extension SDK offers the same
+subscription as `actions.subscribeLiveData`. The handshake also carries the
+user's IMS token; the kiosk reads only public content and never keeps it.
+
+In the editor the record comes only from the live data, so the kiosk does no
+content reads and needs no CORS rule. Its own toolbar shows whether live data
+arrives, returns to the record and opens it in the standalone kiosk. Without a
+handshake within five seconds, the kiosk runs standalone from its URL. Editing
+on the screen is not supported; the form is where content is edited.
 
 ## Backend boundaries
 

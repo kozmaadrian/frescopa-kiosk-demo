@@ -6,7 +6,7 @@ import {
 import type { Menu, MenuItem, Tier } from '@/lib/types';
 import { toModel, type A2uiMessage } from '@/lib/a2ui';
 import { loadMenu, withDrafts, type ContentContext } from '@/lib/content';
-import { connectPreview } from '@/lib/preview';
+import { subscribeLiveData, type Editor } from '@/lib/live-preview';
 import { screensWithDrafts, type Screens } from '@/lib/screens';
 import {
   basketCount, diffMenus, findItem, initialState, reducer, resolveDeepLink, type View,
@@ -17,6 +17,7 @@ import {
 import PayloadDrawer, { type A2uiLogEntry } from './PayloadDrawer';
 import A2uiScreen, { type A2uiAction } from './a2ui/A2uiScreen';
 import Barista from './a2ui/Barista';
+import EditorBar, { type LiveStatus } from './EditorBar';
 
 const STAGE = { w: 1080, h: 1920 };
 const IDLE_MS = 45_000;
@@ -25,6 +26,7 @@ const SLIDE_MS = 5_000;
 const DONE_MS = 12_000;
 const TOAST_MS = 4_000;
 const LOG_MAX = 40;
+const EDITOR_BAR = 44;
 
 type Drafts = Map<string, Record<string, unknown>>;
 
@@ -39,10 +41,12 @@ interface Props {
   /** 'a2ui': the attract loop and the menu are drawn from A2UI messages (lib/a2ui.ts). */
   ui?: 'react' | 'a2ui';
   initialScreens?: Screens | null;
+  /** Set when the kiosk runs as a DA Live extension: the editor's data replaces content reads. */
+  editor?: Editor | null;
 }
 
 export default function Kiosk({
-  context, initialMenu, tier, startView, startProduct, pollSeconds, openPayload = false, ui = 'react', initialScreens = null,
+  context, initialMenu, tier, startView, startProduct, pollSeconds, openPayload = false, ui = 'react', initialScreens = null, editor = null,
 }: Props) {
   const a2ui = ui === 'a2ui';
   const [s, dispatch] = useReducer(reducer, undefined, () => {
@@ -71,6 +75,7 @@ export default function Kiosk({
   const activeSync = useRef<AbortController | null>(null);
   const mounted = useRef(true);
   const openedDeepLink = useRef(false);
+  const [live, setLive] = useState<LiveStatus>(editor ? (editor.liveData ? 'waiting' : 'unsupported') : 'off');
 
   /* The static client reads the selected external SC site, never this host's content. */
   const sync = useCallback(async () => {
@@ -107,16 +112,24 @@ export default function Kiosk({
     }
   }, [context, initialMenu]);
 
-  /* ---- Preview-only drafts from the trusted parent editor ---- */
+  /* ---- In the editor: its live data, unsaved edits included, is the record's content ---- */
   useEffect(() => {
-    return connectPreview(context, (path, data) => {
+    if (!editor) return undefined;
+    return subscribeLiveData(editor, ({ path, data }) => {
+      setLive(data ? 'live' : 'waiting');
+      if (!data) return;
       drafts.current.set(path, data);
       const items = withDrafts(synced.current, drafts.current);
       const changed = diffMenus(latest.current.items, items);
       if (changed.length) dispatch({ type: 'menuLoaded', items, changed: [] });
       setScreens((prev) => (prev ? { ...prev } : prev)); // re-applies the screen drafts below
     });
-  }, [context]);
+  }, [editor]);
+
+  const showRecord = useCallback(() => {
+    const id = resolveDeepLink(latest.current.items, context.path);
+    if (id) dispatch({ type: 'open', id });
+  }, [context.path]);
 
   useEffect(() => {
     if (!startProduct || openedDeepLink.current) return;
@@ -145,6 +158,7 @@ export default function Kiosk({
 
   useEffect(() => {
     mounted.current = true;
+    if (editor) return () => { mounted.current = false; };
     sync();
     const id = setInterval(sync, pollSeconds * 1000);
     return () => {
@@ -152,7 +166,7 @@ export default function Kiosk({
       activeSync.current?.abort();
       clearInterval(id);
     };
-  }, [sync, pollSeconds, initialMenu]);
+  }, [sync, pollSeconds, initialMenu, editor]);
 
   /* SC-only demo baskets remain local; no Commerce credentials or writes are shipped. */
   const addToCart = useCallback(async () => {
@@ -219,7 +233,8 @@ export default function Kiosk({
   useEffect(() => {
     const touch = () => { lastTouch.current = Date.now(); };
     const key = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'j') setShowJson((v) => !v); };
-    const fit = () => setScale(Math.min(window.innerWidth / STAGE.w, window.innerHeight / STAGE.h));
+    const bar = editor ? EDITOR_BAR : 0;
+    const fit = () => setScale(Math.min(window.innerWidth / STAGE.w, (window.innerHeight - bar) / STAGE.h));
     fit();
     window.addEventListener('pointerdown', touch, { capture: true });
     window.addEventListener('keydown', touch, { capture: true });
@@ -231,7 +246,7 @@ export default function Kiosk({
       window.removeEventListener('keydown', key);
       window.removeEventListener('resize', fit);
     };
-  }, []);
+  }, [editor]);
 
   const ago = syncedAt ? Math.max(0, Math.round((now - syncedAt) / 1000)) : null;
   const current = findItem(s, s.current);
@@ -249,7 +264,7 @@ export default function Kiosk({
     done: <CartScreen s={s} dispatch={dispatch} onCheckout={checkout} onQty={setQty} />,
   };
 
-  return (
+  const stage = (
     <main className="stage" style={{ '--scale': scale } as React.CSSProperties} aria-live="polite">
       {s.items.length || s.view !== 'attract'
         ? views[s.view]
@@ -262,7 +277,7 @@ export default function Kiosk({
         title="Show content source and demo catalogue data"
       >
         <i />
-        {`${context.org}/${context.site} · ${tier} · demo catalogue${syncError ? ' · SC unavailable' : syncedAt ? ` · SC synced ${ago}s ago` : ' · SC loading'}`}
+        {editor ? `${context.org}/${context.site} · from the editor · demo catalogue` : `${context.org}/${context.site} · ${tier} · demo catalogue${syncError ? ' · SC unavailable' : syncedAt ? ` · SC synced ${ago}s ago` : ' · SC loading'}`}
       </button>
 
       {showJson && menu && (
@@ -286,5 +301,13 @@ export default function Kiosk({
         />
       )}
     </main>
+  );
+
+  if (!editor) return stage;
+  return (
+    <>
+      <EditorBar context={context} status={live} onShowRecord={showRecord} />
+      {stage}
+    </>
   );
 }

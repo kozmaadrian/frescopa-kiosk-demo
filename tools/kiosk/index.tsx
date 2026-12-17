@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import Kiosk from './components/Kiosk';
 import { contentContext, initialMenu } from './lib/content';
+import { waitForEditor } from './lib/live-preview';
 import catalogue from '../../data/kiosk-menu.json';
 import type { MenuItem } from './lib/types';
 
@@ -14,14 +15,21 @@ const root = document.createElement('div');
 root.id = 'kiosk';
 document.body.replaceChildren(root);
 
+if (window.parent !== window) {
+  const waiting = document.createElement('p');
+  waiting.className = 'startup-error';
+  waiting.setAttribute('role', 'status');
+  waiting.textContent = 'Connecting to the editor…';
+  root.append(waiting);
+}
+
 try {
-  const context = contentContext(window.location.search);
+  // In a DA Live editor the handshake names the site and record; standalone, the URL does.
+  const editor = await waitForEditor();
+  const context = editor?.context ?? contentContext(window.location.search);
   const params = new URLSearchParams(window.location.search);
   const menu = initialMenu(context, catalogue.items as MenuItem[]);
-  const meta = document.querySelector('meta[name="sc:site"]') ?? document.createElement('meta');
-  meta.setAttribute('name', 'sc:site');
-  meta.setAttribute('content', `${context.org}/${context.site}`);
-  if (!meta.parentElement) document.head.append(meta);
+  root.replaceChildren();
   createRoot(root).render(
     <Kiosk
       context={context}
@@ -33,6 +41,7 @@ try {
       openPayload={params.get('payload') === '1'}
       ui={params.get('ui') === 'a2ui' ? 'a2ui' : 'react'}
       initialScreens={menu.screens}
+      editor={editor}
     />,
   );
 } catch (error) {
@@ -41,5 +50,5 @@ try {
   message.className = 'startup-error';
   message.setAttribute('role', 'alert');
   message.textContent = `Unable to open the kiosk: ${(error as Error).message}`;
-  root.append(message);
+  root.replaceChildren(message);
 }

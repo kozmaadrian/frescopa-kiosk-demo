@@ -57,7 +57,7 @@ export function StaticScreen({ model, onAction }: { model: ScreenModel; onAction
       return [];
     };
     switch (c.component) {
-      case 'Screen': return <ScreenView screenPath={String(c.screenPath ?? '')}>{kids()}</ScreenView>;
+      case 'Screen': return <ScreenView>{kids()}</ScreenView>;
       case 'Hero': return <HeroView heading={text('heading')} text={text('text')} button={text('button')} tone={text('tone')} items={(prop(c, 'items', scope) as Card[]) ?? []} onTap={tap(c, 'onTap', scope)} />;
       case 'Banner': return <BannerView heading={text('heading')} text={text('text')} button={text('button')} tone={text('tone')} />;
       case 'ProductRail': return <RailView heading={text('heading')} text={text('text')}>{kids()}</RailView>;
